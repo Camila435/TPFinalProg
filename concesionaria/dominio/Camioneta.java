@@ -1,15 +1,14 @@
 package concesionaria.dominio;
 
 /**
- * Clase genérica acotada (<b>POJO</b> de servicio) encargada de gestionar el lavado
- * obligatorio y el mantenimiento preventivo condicional de los vehículos de la concesionaria.
- * <p>
- * Utiliza el parámetro de tipo {@code <T extends Vehiculo>} para garantizar seguridad de tipos
- * en tiempo de compilación (<i>type-safety</i>) y permitir tanto talleres multimarca generales
- * como talleres especializados por subclase.
- * </p>
- *
- * @param <T> Tipo de vehículo que extiende de {@link Vehiculo}.
+ * Subclase concreta (JavaBean) que representa una camioneta dentro del inventario de GyQ Concesionaria.
+ * <p>Aplica las convenciones JavaBean mediante:</p>
+ * <ul>
+ * <li>Constructor publico sin parametros.</li>
+ * <li>Atributos privados.</li>
+ * <li>Getters y setters publicos.</li>
+ * <li>Serializacion mediante herencia de {@link Vehiculo}.</li>
+ * </ul>
  * @author Camila Quintero
  * @author Guadalupe Gallardo
  * @version 1.2
