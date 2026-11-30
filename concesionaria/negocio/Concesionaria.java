@@ -14,34 +14,39 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+
+
+
 /**
- * Capa de NEGOCIO (POJO): gestiona el inventario de ventas y el catálogo dinámico
- * de marcas y modelos de GyQ Concesionaria.
- *
+ * ESTUDIO TFI - ÍTEMS 2, 6, 10, 11, 12
+ * Capa de negocio: gestiona stock, catálogo y ventas. Map asocia patente única con vehículo; List permite listar y filtrar. Los genéricos establecen tipos en compilación.
+ * ÍTEM 13: representar esta entidad y sus relaciones en UML.
+ * ÍTEM 14: JavaDoc documenta responsabilidades y contratos.
  * @author Camila Quintero
  * @author Guadalupe Gallardo
  * @version 1.1
  */
-// Clase POJO pura de lógica de negocio: NO contiene ningún System.out.println ni Scanner;
-// si falla una regla comercial, lanza excepciones para que la capa de presentación las maneje.
 public class Concesionaria {
 
-    // =========================================================================
-    // 1. AMBIENTE DE ATRIBUTOS (ESTRUCTURAS DE DATOS EN MEMORIA)
-    // =========================================================================
-    // Map<Clave, Valor> con LinkedHashMap: garantiza patentes únicas (clave = patente),
-    // búsqueda instantánea O(1) por patente y mantiene el orden en que fueron ingresados.
+
+
+
+
+
+    // ESTUDIO TFI - ÍTEM 10: Map almacena pares clave-valor; las claves son únicas. Los parámetros genéricos fijan los tipos.
     private final Map<String, Vehiculo> inventario;
 
-    // Diccionario dinámico: cada Marca (String) apunta a su lista de Modelos (List<String>)
+
+    // ESTUDIO TFI - ÍTEM 10: Map almacena pares clave-valor; las claves son únicas. Los parámetros genéricos fijan los tipos.
     private final Map<String, List<String>> catalogoMarcas;
 
-    // Acumulador monetario de las ventas concretadas en la sesión actual
+
+    // ESTUDIO TFI - ÍTEMS 3 Y 9: private encapsula el atributo. Wrapper representa un primitivo como objeto y permite null.
     private Double totalRecaudadoVentas;
 
-    // =========================================================================
-    // 2. CONSTRUCTOR E INICIALIZACIÓN DE CATÁLOGO BASE
-    // =========================================================================
+
+
+
 
     /**
      * Inicializa la concesionaria con inventario vacío y catálogo base precargado.
@@ -50,7 +55,7 @@ public class Concesionaria {
         this.inventario = new LinkedHashMap<>();
         this.catalogoMarcas = new LinkedHashMap<>();
         this.totalRecaudadoVentas = 0.0;
-        inicializarCatalogoBase(); // Carga las marcas y modelos habituales al instanciar el negocio
+        inicializarCatalogoBase();
     }
 
     /**
@@ -66,25 +71,25 @@ public class Concesionaria {
         registrarMarcaYModelo("Yamaha", "XTZ 125");
     }
 
-    // =========================================================================
-    // 3. GESTIÓN DEL CATÁLOGO DINÁMICO DE MARCAS Y MODELOS (MAP DE LISTAS)
-    // =========================================================================
+
+
+
 
     /**
      * Agrega una nueva marca o un nuevo modelo a una marca existente en el catálogo.
      */
     public void registrarMarcaYModelo(String marca, String modelo) {
         if (marca == null || marca.trim().isEmpty()) return;
-        String marcaLimpia = capitalizar(marca.trim()); // Estandariza ej: "fiat" -> "Fiat"
+        String marcaLimpia = capitalizar(marca.trim());
 
-        // putIfAbsent: si la marca aún no existe en el Map, le crea una lista vacía; si ya existe, no la pisa
+
         catalogoMarcas.putIfAbsent(marcaLimpia, new ArrayList<>());
 
         if (modelo != null && !modelo.trim().isEmpty()) {
             String modeloLimpio = capitalizar(modelo.trim());
             List<String> modelos = catalogoMarcas.get(marcaLimpia);
 
-            // Verifica sin distinguir mayúsculas/minúsculas que el modelo no esté duplicado
+
             boolean yaExiste = false;
             for (String m : modelos) {
                 if (m.equalsIgnoreCase(modeloLimpio)) {
@@ -98,31 +103,31 @@ public class Concesionaria {
         }
     }
 
-    // Devuelve una vista inmodificable del Map (defensa de encapsulamiento para que nadie lo altere desde afuera)
+
     public Map<String, List<String>> getCatalogoMarcas() {
         return Collections.unmodifiableMap(catalogoMarcas);
     }
 
-    // Devuelve una copia de las claves (nombres de marcas) registradas
+
     public List<String> getMarcasDisponibles() {
         return new ArrayList<>(catalogoMarcas.keySet());
     }
 
-    // Devuelve una copia defensiva de los modelos asociados a una marca puntual
+
     public List<String> getModelosPorMarca(String marca) {
         List<String> modelos = catalogoMarcas.get(marca);
         return modelos != null ? new ArrayList<>(modelos) : new ArrayList<>();
     }
 
-    // Método auxiliar interno: pone en mayúscula la primera letra y conserva el resto de la palabra
+
     private String capitalizar(String texto) {
         if (texto.isEmpty()) return texto;
         return texto.substring(0, 1).toUpperCase() + texto.substring(1);
     }
 
-    // =========================================================================
-    // 4. OPERACIONES CRUD DE INVENTARIO (ALTA, REEMPLAZO, BÚSQUEDA Y VENTA)
-    // =========================================================================
+
+
+
 
     /**
      * Registra un nuevo vehículo en el inventario verificando que su patente no esté duplicada.
@@ -131,15 +136,16 @@ public class Concesionaria {
         if (vehiculo == null) {
             throw new DatoInvalidoException("El vehículo no puede ser nulo.");
         }
-        String patenteClave = vehiculo.getPatente(); // Ya viene normalizada en mayúsculas y sin espacios
+        String patenteClave = vehiculo.getPatente();
 
-        // Regla de unicidad: si la patente ya está en el Map, rechaza el alta con PatenteInvalidaException
+
         if (inventario.containsKey(patenteClave)) {
             throw new PatenteInvalidaException("Ya existe un vehículo registrado con la patente " + patenteClave + ".");
         }
 
-        inventario.put(patenteClave, vehiculo); // Guarda el vehículo usando la patente como clave única
-        registrarMarcaYModelo(vehiculo.getMarca(), vehiculo.getModelo()); // Sincroniza el catálogo automáticamente
+        // ESTUDIO TFI - ÍTEM 10: put asocia la patente con el vehículo; una clave repetida reemplazaría el valor anterior.
+        inventario.put(patenteClave, vehiculo);
+        registrarMarcaYModelo(vehiculo.getMarca(), vehiculo.getModelo());
     }
 
     /**
@@ -149,19 +155,20 @@ public class Concesionaria {
         if (listaCargada == null) {
             throw new DatoInvalidoException("La lista de vehículos a cargar no puede ser nula.");
         }
-        inventario.clear(); // Vacía el stock anterior en RAM antes de volcar los objetos deserializados
+        inventario.clear();
         for (Vehiculo v : listaCargada) {
-            agregarVehiculo(v); // Reutiliza agregarVehiculo() para validar que no vengan patentes repetidas
+            agregarVehiculo(v);
         }
     }
 
-    // Consulta rápida O(1) normalizando previamente la patente ingresada por el usuario
+
     public boolean existePatente(String patente) {
         return inventario.containsKey(Vehiculo.normalizarPatente(patente));
     }
 
-    // Recupera el objeto Vehiculo por su patente (o devuelve null si no se encuentra)
+
     public Vehiculo buscarPorPatente(String patente) {
+        // ESTUDIO TFI - ÍTEM 10: get recupera el vehículo por su patente normalizada.
         return inventario.get(Vehiculo.normalizarPatente(patente));
     }
 
@@ -173,11 +180,11 @@ public class Concesionaria {
         if (v == null) {
             throw new PatenteInvalidaException("No se encontró ningún vehículo en stock con la patente: " + patente);
         }
-        // POLIMORFISMO PURO: invoca calcularPrecioFinal() de la interfaz Vendible; Java ejecuta
-        // automáticamente la fórmula de Auto, Camioneta o Motocicleta según el tipo real del objeto.
+
+
         double precioFinal = v.calcularPrecioFinal();
-        inventario.remove(v.getPatente());        // Da de baja el vehículo vendido del inventario
-        this.totalRecaudadoVentas += precioFinal; // Acumula el ingreso en caja
+        inventario.remove(v.getPatente());
+        this.totalRecaudadoVentas += precioFinal;
         return precioFinal;
     }
 
@@ -193,11 +200,11 @@ public class Concesionaria {
         return inventario.isEmpty();
     }
 
-    // =========================================================================
-    // 5. CONSULTAS, ORDENAMIENTO Y FILTRADO POLIMÓRFICO
-    // =========================================================================
 
-    // Devuelve una lista nueva con todos los valores del Map para evitar modificaciones externas directas
+
+
+
+
     public List<Vehiculo> getTodos() {
         return new ArrayList<>(inventario.values());
     }
@@ -206,16 +213,18 @@ public class Concesionaria {
      * Devuelve el inventario ordenado de forma descendente por año y ascendente por marca.
      */
     public List<Vehiculo> getInventarioOrdenadoPorAnio() {
+        // ESTUDIO TFI - ÍTEM 10: List es una interfaz ordenada por índice; ArrayList es una implementación de tamaño dinámico.
         List<Vehiculo> lista = new ArrayList<>(inventario.values());
-        // Usa Comparator encadenado: primero ordena del año más nuevo al más viejo (.reversed()),
-        // y en caso de empate de año, desempata alfabéticamente por marca.
+
+
         lista.sort(Comparator.comparing(Vehiculo::getAnio).reversed()
                 .thenComparing(Vehiculo::getMarca));
         return lista;
     }
 
-    // Filtra usando 'instanceof' y downcasting seguro para devolver únicamente instancias de Auto
+
     public List<Auto> getAutos() {
+        // ESTUDIO TFI - ÍTEM 10: List es una interfaz ordenada por índice; ArrayList es una implementación de tamaño dinámico.
         List<Auto> resultado = new ArrayList<>();
         for (Vehiculo v : inventario.values()) {
             if (v instanceof Auto) {
@@ -225,8 +234,9 @@ public class Concesionaria {
         return resultado;
     }
 
-    // Filtra usando 'instanceof' y downcasting seguro para devolver únicamente instancias de Camioneta
+
     public List<Camioneta> getCamionetas() {
+        // ESTUDIO TFI - ÍTEM 10: List es una interfaz ordenada por índice; ArrayList es una implementación de tamaño dinámico.
         List<Camioneta> resultado = new ArrayList<>();
         for (Vehiculo v : inventario.values()) {
             if (v instanceof Camioneta) {
@@ -236,8 +246,9 @@ public class Concesionaria {
         return resultado;
     }
 
-    // Filtra usando 'instanceof' y downcasting seguro para devolver únicamente instancias de Motocicleta
+
     public List<Motocicleta> getMotos() {
+        // ESTUDIO TFI - ÍTEM 10: List es una interfaz ordenada por índice; ArrayList es una implementación de tamaño dinámico.
         List<Motocicleta> resultado = new ArrayList<>();
         for (Vehiculo v : inventario.values()) {
             if (v instanceof Motocicleta) {
@@ -247,8 +258,9 @@ public class Concesionaria {
         return resultado;
     }
 
-    // Filtra comparando constantes del Enum Estado (NUEVO o USADO) con '=='
+
     public List<Vehiculo> getPorEstado(Estado estado) {
+        // ESTUDIO TFI - ÍTEM 10: List es una interfaz ordenada por índice; ArrayList es una implementación de tamaño dinámico.
         List<Vehiculo> resultado = new ArrayList<>();
         for (Vehiculo v : inventario.values()) {
             if (v.getEstado() == estado) {

@@ -10,24 +10,21 @@ import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
+
 /**
- * Clase de persistencia (POJO) encargada de la serialización y deserialización
- * binaria del inventario de vehículos de GyQ Concesionaria.
- * <p>
- * Sigue estrictamente el manejo explícito de flujos ({@link ObjectInputStream} y
- * {@link ObjectOutputStream} inicializados en {@code null}, verificación y creación
- * de {@link File} dentro del bloque {@code try} y cierre seguro en {@code finally}).
- * </p>
- *
+ * ESTUDIO TFI - ÍTEMS 3, 6, 11, 12
+ * POJO de persistencia: serializa y deserializa el inventario binario. Stream es un flujo de datos. No necesita implementar Serializable porque guarda vehículos, no su propio estado.
+ * ÍTEM 13: representar esta entidad y sus relaciones en UML.
+ * ÍTEM 14: JavaDoc documenta responsabilidades y contratos.
  * @author Camila Quintero
  * @author Guadalupe Gallardo
  * @version 1.1
  */
 public class GestorArchivosVehiculos {
 
-    // =========================================================================
-    // 1. SERIALIZACIÓN BINARIA (ESCRITURA DE OBJETOS EN DISCO)
-    // =========================================================================
+
+
+
 
     /**
      * Serializa y guarda una lista de vehículos en un archivo binario.
@@ -37,28 +34,32 @@ public class GestorArchivosVehiculos {
      * @throws IOException Si ocurre un error de entrada/salida al escribir en disco.
      */
     public void guardarVehiculos(String rutaArchivo, List<Vehiculo> vehiculos) throws IOException {
-        // Paso 1: Se declara el flujo de salida de objetos en 'null' ANTES del bloque try,
-        // para que sea visible tanto dentro del try como dentro del bloque finally.
+
+
+        // ESTUDIO TFI - ÍTEM 11: flujo de salida declarado antes de try para poder cerrarlo en finally.
         ObjectOutputStream out = null;
         try {
-            // Paso 2: Se crea el descriptor lógico del archivo (File) y, si no existe en disco, se crea vacío.
+
             File archivo = new File(rutaArchivo);
             if (!archivo.exists()) {
                 archivo.createNewFile();
             }
 
-            // Paso 3: Se encadenan dos flujos (patrón Decorator):
-            // FileOutputStream abre el canal de bytes hacia el archivo físico,
-            // y ObjectOutputStream convierte los objetos Java en secuencia de bytes.
+
+
+
+            // ESTUDIO TFI - ÍTEM 11: FileOutputStream escribe bytes en el archivo; ObjectOutputStream serializa objetos.
             out = new ObjectOutputStream(new FileOutputStream(archivo));
 
-            // Paso 4: Se envuelve en un new ArrayList<>(vehiculos) para garantizar que la colección
-            // raíz sea 100% Serializable y se graba completa en disco.
+
+
+            // ESTUDIO TFI - ÍTEM 11: convierte el estado de la lista y sus objetos serializables en bytes.
             out.writeObject(new ArrayList<>(vehiculos));
-            out.flush(); // Fuerza el vaciado del búfer en memoria hacia el disco duro
+            // ESTUDIO TFI - ÍTEM 11: envía datos pendientes del flujo; no garantiza por sí solo escritura física inmediata.
+            out.flush();
         } finally {
-            // Paso 5: Bloque finally (se ejecuta SIEMPRE, haya o no ocurrido un error en el try).
-            // Garantiza el cierre explícito del flujo para no dejar el archivo bloqueado en el sistema operativo.
+
+
             if (out != null) {
                 try {
                     out.close();
@@ -69,9 +70,9 @@ public class GestorArchivosVehiculos {
         }
     }
 
-    // =========================================================================
-    // 2. DESERIALIZACIÓN BINARIA (LECTURA DE OBJETOS DESDE DISCO)
-    // =========================================================================
+
+
+
 
     /**
      * Lee y deserializa la lista de vehículos almacenada en un archivo binario.
@@ -81,33 +82,37 @@ public class GestorArchivosVehiculos {
      * @throws IOException            Si ocurre un error al leer el archivo.
      * @throws ClassNotFoundException Si no se encuentra la clase de los objetos serializados.
      */
-    @SuppressWarnings("unchecked") // Suprime la advertencia de compilador por el cast genérico (List<Vehiculo>)
+    @SuppressWarnings("unchecked")
     public List<Vehiculo> leerVehiculos(String rutaArchivo) throws IOException, ClassNotFoundException {
-        // Paso 1: Flujo de entrada de objetos inicializado en 'null' fuera del try
+
         ObjectInputStream in = null;
         try {
-            // Paso 2: Verifica existencia del archivo; si no existe, lo crea y retorna lista vacía sin romper
+
             File archivo = new File(rutaArchivo);
             if (!archivo.exists()) {
                 archivo.createNewFile();
                 return new ArrayList<>();
             }
-            // Paso 3: Si el archivo existe pero tiene 0 bytes (recién creado), evita EOFException al leer cabecera
+
             if (archivo.length() == 0) {
                 return new ArrayList<>();
             }
 
-            // Paso 4: Abre el flujo de lectura binaria y reconstruye los objetos en memoria RAM
-            in = new ObjectInputStream(new FileInputStream(archivo));
-            Object leido = in.readObject(); // Devuelve un Object genérico deserializado
 
-            // Paso 5: Verifica con 'instanceof' que el objeto leído sea efectivamente una List antes de castear
+            // ESTUDIO TFI - ÍTEM 11: FileInputStream lee bytes; ObjectInputStream reconstruye objetos.
+            in = new ObjectInputStream(new FileInputStream(archivo));
+            // ESTUDIO TFI - ÍTEM 11: deserialización, reconstrucción del objeto desde los bytes almacenados.
+            Object leido = in.readObject();
+
+
+            // ESTUDIO TFI - ÍTEM 12: ? es comodín de tipo desconocido. instanceof verifica que sea una lista, no el tipo de cada elemento.
             if (leido instanceof List<?>) {
+                // ESTUDIO TFI - ÍTEM 12: casting explícito no verificado de la lista recuperada.
                 return (List<Vehiculo>) leido;
             }
             return new ArrayList<>();
         } finally {
-            // Paso 6: Cierra el flujo de entrada de forma segura sin importar cómo terminó el método
+
             if (in != null) {
                 try {
                     in.close();

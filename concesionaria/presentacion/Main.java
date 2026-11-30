@@ -1,10 +1,11 @@
 package concesionaria.presentacion;
 
+
 /**
- * Punto de entrada de la aplicación GyQ Concesionaria (Capa de Presentación).
- * Orquesta el ciclo de ejecución del menú principal y delega cada caso de uso
- * en {@link MenuConsola}.
- *
+ * ESTUDIO TFI - ÍTEMS 2, 8
+ * Capa de presentación: main es el punto de entrada. Coordina la ejecución y navegación del menú.
+ * ÍTEM 13: representar esta entidad y sus relaciones en UML.
+ * ÍTEM 14: JavaDoc documenta responsabilidades y contratos.
  * @author Camila Quintero
  * @author Guadalupe Gallardo
  * @version 3.1
@@ -16,6 +17,7 @@ public class Main {
      *
      * @param args Argumentos de línea de comandos (no utilizados).
      */
+    // ESTUDIO TFI - ÍTEM 8: punto de entrada; static permite invocar sin instancia y void indica que no devuelve valor.
     public static void main(String[] args) {
         MenuConsola menu = new MenuConsola();
         menu.cargarInventario();

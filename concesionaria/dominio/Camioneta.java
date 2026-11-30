@@ -1,56 +1,56 @@
 package concesionaria.dominio;
 
+
+
+
 /**
- * Subclase concreta (JavaBean) que representa una camioneta dentro del inventario de GyQ Concesionaria.
- * <p>Aplica las convenciones JavaBean mediante:</p>
- * <ul>
- * <li>Constructor publico sin parametros.</li>
- * <li>Atributos privados.</li>
- * <li>Getters y setters publicos.</li>
- * <li>Serializacion mediante herencia de {@link Vehiculo}.</li>
- * </ul>
+ * ESTUDIO TFI - ÍTEMS 1, 3, 4, 5, 6, 7, 9, 10
+ * Entidad concreta JavaBean: representa carga y tracción 4x4. Hereda de Vehiculo; valida carga positiva y calcula su precio según estado y tracción. No es una clase genérica.
+ * ÍTEM 13: representar esta entidad y sus relaciones en UML.
+ * ÍTEM 14: JavaDoc documenta responsabilidades y contratos.
  * @author Camila Quintero
  * @author Guadalupe Gallardo
  * @version 1.2
  */
-// 'extends Vehiculo' aplica HERENCIA: Camioneta hereda los atributos, validaciones y contratos
-// (Vendible y Serializable) definidos en la superclase abstracta Vehiculo.
 public class Camioneta extends Vehiculo {
 
-    // Control de versión para la serialización binaria (.dat), exigido por Serializable
+
+    // ESTUDIO TFI - ÍTEM 11: identificador de versión para compatibilidad de serialización; static pertenece a la clase y final impide reasignación.
     private static final long serialVersionUID = 1L;
 
-    // =========================================================================
-    // 1. AMBIENTE DE ATRIBUTOS PROPIOS (ENCAPSULAMIENTO ESTRICTO + WRAPPERS)
-    // =========================================================================
-    // Atributos 'private' usando clases Wrapper (Double, Boolean) según la convención JavaBean:
-    private TipoCarroceria tipoCarroceria;  // Constante del Enum (PICKUP, SUV, FURGON)
-    private String carroceriaPersonalizada; // Texto libre si el operador elige "Otra" en el menú
-    private Double capacidadCargaKg;        // Capacidad máxima de carga en kilogramos (debe ser > 0)
-    private Boolean traccion4x4;            // Indica si posee doble tracción (true = 4x4, false = 4x2)
 
-    // =========================================================================
-    // 2. CONSTRUCTORES (SOBRECARGA DE CONSTRUCTORES)
-    // =========================================================================
 
-    // Constructor vacío obligatorio para cumplir el estándar JavaBean
+
+
+    private TipoCarroceria tipoCarroceria;
+    private String carroceriaPersonalizada;
+    // ESTUDIO TFI - ÍTEMS 3 Y 9: private encapsula el atributo. Wrapper representa un primitivo como objeto y permite null.
+    private Double capacidadCargaKg;
+    // ESTUDIO TFI - ÍTEMS 3 Y 9: private encapsula el atributo. Wrapper representa un primitivo como objeto y permite null.
+    private Boolean traccion4x4;
+
+
+
+
+
+
     public Camioneta() {
-        super(); // Invoca al constructor sin argumentos de Vehiculo
+        super();
     }
 
-    // Constructor principal cuando la carrocería proviene del Enum TipoCarroceria
+
     public Camioneta(String marca, String modelo, Integer anio, String patente, String color,
                      Integer kilometraje, Double precioBase, TipoCarroceria tipoCarroceria,
                      Double capacidadCargaKg, Boolean traccion4x4) throws DatoInvalidoException {
-        // Delega a la superclase Vehiculo la carga y validación de los 7 datos comunes
+
         super(marca, modelo, anio, patente, color, kilometraje, precioBase);
-        // Inicializa los atributos específicos de Camioneta pasando por sus setters con validación
+
         setTipoCarroceria(tipoCarroceria);
         setCapacidadCargaKg(capacidadCargaKg);
         setTraccion4x4(traccion4x4);
     }
 
-    // Constructor sobrecargado cuando el operador escribe una carrocería nueva manualmente
+
     public Camioneta(String marca, String modelo, Integer anio, String patente, String color,
                      Integer kilometraje, Double precioBase, String carroceriaPersonalizada,
                      Double capacidadCargaKg, Boolean traccion4x4) throws DatoInvalidoException {
@@ -60,18 +60,20 @@ public class Camioneta extends Vehiculo {
         setTraccion4x4(traccion4x4);
     }
 
-    // =========================================================================
-    // 3. MÉTODOS POLIMÓRFICOS SOBRESCRITOS (@Override)
-    // =========================================================================
 
-    // Implementa el método abstracto de Vehiculo identificando esta subclase como CAMIONETA
+
+
+
+
     @Override
+    // ESTUDIO TFI - ÍTEM 4: método de identificación del tipo; cada subclase concreta devuelve su propia constante del enum.
     public TipoVehiculo getTipo() {
         return TipoVehiculo.CAMIONETA;
     }
 
-    // Devuelve la carrocería personalizada si fue cargada; de lo contrario, el nombre del Enum
+
     @Override
+    // ESTUDIO TFI - ÍTEM 4: comportamiento común especializado por cada subclase.
     public String getCarroceria() {
         if (carroceriaPersonalizada != null && !carroceriaPersonalizada.trim().isEmpty()) {
             return carroceriaPersonalizada.trim();
@@ -79,21 +81,22 @@ public class Camioneta extends Vehiculo {
         return tipoCarroceria != null ? tipoCarroceria.toString() : "Sin especificar";
     }
 
-    // Implementa el contrato de Vendible: aplica un 15% si es 0 KM (1.15) o un 8% si es usada (1.08),
-    // y suma un adicional del 5% (+ 0.05) si la camioneta cuenta con tracción 4x4.
+
+
     @Override
+    // ESTUDIO TFI - ÍTEMS 4 Y 5: sobreescritura polimórfica del contrato Vendible. Cada tipo calcula el precio con sus propias reglas.
     public double calcularPrecioFinal() {
         double factor = esNuevo() ? 1.15 : 1.08;
-        // Boolean.TRUE.equals(...) evita NullPointerException si traccion4x4 llegara a ser null
+
         if (Boolean.TRUE.equals(traccion4x4)) {
             factor += 0.05;
         }
         return getPrecioBase() * factor;
     }
 
-    // =========================================================================
-    // 4. MÉTODOS ACCESORES Y MUTADORES (GETTERS Y SETTERS CON VALIDACIÓN)
-    // =========================================================================
+
+
+
 
     public TipoCarroceria getTipoCarroceria() {
         return tipoCarroceria;
@@ -104,7 +107,7 @@ public class Camioneta extends Vehiculo {
             throw new DatoInvalidoException("Debe seleccionar un tipo de carrocería.");
         }
         this.tipoCarroceria = tipoCarroceria;
-        this.carroceriaPersonalizada = null; // Anula la carrocería personalizada para evitar ambigüedad
+        this.carroceriaPersonalizada = null;
     }
 
     public String getCarroceriaPersonalizada() {
@@ -116,14 +119,14 @@ public class Camioneta extends Vehiculo {
             throw new DatoInvalidoException("La descripción de la carrocería no puede estar vacía.");
         }
         this.carroceriaPersonalizada = carroceriaPersonalizada.trim();
-        this.tipoCarroceria = null; // Anula el Enum para priorizar el texto ingresado manualmente
+        this.tipoCarroceria = null;
     }
 
     public Double getCapacidadCargaKg() {
         return capacidadCargaKg;
     }
 
-    // Regla de negocio: ninguna camioneta puede registrarse con capacidad de carga nula, cero o negativa
+
     public void setCapacidadCargaKg(Double capacidadCargaKg) throws DatoInvalidoException {
         if (capacidadCargaKg == null || capacidadCargaKg <= 0) {
             throw new DatoInvalidoException("La capacidad de carga debe ser mayor a 0 kg.");
@@ -135,14 +138,15 @@ public class Camioneta extends Vehiculo {
         return traccion4x4;
     }
 
-    // Si pasan null, asume por defecto false (tracción simple 4x2)
+
     public void setTraccion4x4(Boolean traccion4x4) {
         this.traccion4x4 = traccion4x4 != null ? traccion4x4 : false;
     }
 
-    // Redefine toString() reutilizando la salida base de Vehiculo ('super.toString()')
-    // y agregando la capacidad de carga, si es 4x4 ("Sí"/"No") y el precio final calculado.
+
+
     @Override
+    // ESTUDIO TFI - ÍTEM 10: representación textual del objeto; permite mostrar información comprensible en consola.
     public String toString() {
         long precioFinal = Math.round(calcularPrecioFinal());
         String texto4x4 = Boolean.TRUE.equals(traccion4x4) ? "Sí" : "No";

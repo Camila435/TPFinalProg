@@ -18,12 +18,12 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Scanner;
 
+
 /**
- * Vista de consola de la capa de PRESENTACIÓN para GyQ Concesionaria.
- * Gestiona la interacción por teclado con el operador, valida entradas,
- * invoca los servicios de {@link Concesionaria}, {@link TallerGeneral} y
- * persiste los cambios mediante {@link GestorArchivosVehiculos}.
- *
+ * ESTUDIO TFI - ÍTEMS 2, 6, 8, 9, 11, 12
+ * Capa de presentación: Scanner recibe datos del teclado, System.out muestra resultados. Delega operaciones al negocio y captura errores para informar al usuario.
+ * ÍTEM 13: representar esta entidad y sus relaciones en UML.
+ * ÍTEM 14: JavaDoc documenta responsabilidades y contratos.
  * @author Camila Quintero
  * @author Guadalupe Gallardo
  * @version 3.1
@@ -42,6 +42,7 @@ public class MenuConsola {
      * y los componentes de la capa de negocio.
      */
     public MenuConsola() {
+        // ESTUDIO TFI - ÍTEM 8: new crea el lector; System.in es la entrada estándar, normalmente teclado.
         this.scanner = new Scanner(System.in);
         this.concesionaria = new Concesionaria();
         this.gestorArchivos = new GestorArchivosVehiculos();
@@ -66,6 +67,7 @@ public class MenuConsola {
      * Imprime en consola el encabezado con el stock actual, el total recaudado
      * y las opciones disponibles del menú principal.
      */
+    // ESTUDIO TFI - ÍTEM 8: muestra las opciones del usuario con System.out.println().
     public void mostrarMenuPrincipal() {
         long recaudadoEntero = Math.round(concesionaria.getTotalRecaudadoVentas());
         System.out.println("\n=======================================================");
@@ -306,7 +308,7 @@ public class MenuConsola {
         System.out.println("\nDatos guardados en '" + ARCHIVO_MAESTRO + "'. Cerrando sistema.");
     }
 
-    // --- MÉTODOS AUXILIARES PRIVADOS ---
+
 
     private Vehiculo crearVehiculoPorTipo(int tipo, String marca, String modelo, Integer anio,
                                           String patente, String color, Integer km, Double precioBase)
@@ -486,12 +488,14 @@ public class MenuConsola {
         return false;
     }
 
+    // ESTUDIO TFI - ÍTEMS 3 Y 9: private encapsula el atributo. Wrapper representa un primitivo como objeto y permite null.
     private Integer leerEntero(String mensaje, boolean permitirZ) {
         while (true) {
             System.out.print(mensaje);
             String entrada = scanner.nextLine().trim();
             if (permitirZ && entrada.equalsIgnoreCase("Z")) return null;
             try {
+                // ESTUDIO TFI - ÍTEM 9: parseInt convierte String a int; si el retorno es Integer ocurre autoboxing.
                 return Integer.parseInt(entrada);
             } catch (NumberFormatException e) {
                 System.out.println("Ingrese un número entero válido" + (permitirZ ? " (o 'Z' para volver)." : "."));
@@ -499,12 +503,14 @@ public class MenuConsola {
         }
     }
 
+    // ESTUDIO TFI - ÍTEMS 3 Y 9: private encapsula el atributo. Wrapper representa un primitivo como objeto y permite null.
     private Double leerDouble(String mensaje, boolean permitirZ) {
         while (true) {
             System.out.print(mensaje);
             String entrada = scanner.nextLine().trim().replace(",", ".");
             if (permitirZ && entrada.equalsIgnoreCase("Z")) return null;
             try {
+                // ESTUDIO TFI - ÍTEM 9: parseDouble convierte String a double; si el retorno es Double ocurre autoboxing.
                 return Double.parseDouble(entrada);
             } catch (NumberFormatException e) {
                 System.out.println("Ingrese un importe numérico válido" + (permitirZ ? " (o 'Z' para volver)." : "."));

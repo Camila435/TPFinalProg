@@ -1,14 +1,16 @@
 package concesionaria.dominio;
 
+
+
 /**
- * Contrato comercial que define el cálculo del precio final de venta
- * para cualquier unidad comercializable en GyQ Concesionaria.
- *
+ * ESTUDIO TFI - ÍTEMS 5
+ * Interfaz de comportamiento: contrato que exige calcularPrecioFinal(). Vehiculo acepta el contrato con implements y las subclases concretas lo cumplen.
+ * ÍTEM 13: representar esta entidad y sus relaciones en UML.
+ * ÍTEM 14: JavaDoc documenta responsabilidades y contratos.
  * @author Camila Quintero
  * @author Guadalupe Gallardo
  * @version 1.0
  */
-// Define un contrato común para las clases de objetos que pueden venderse.
 public interface Vendible {
 
     /**
@@ -17,6 +19,6 @@ public interface Vendible {
      *
      * @return Precio final en moneda local/divisa configurada.
      */
-    // Las clases que implementen esta interfaz deben calcular y devolver el precio final.
+
     double calcularPrecioFinal();
 }

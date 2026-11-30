@@ -1,39 +1,43 @@
 package concesionaria.dominio;
 
+
+
+
 /**
- * Representa un automóvil dentro del inventario de ventas de GyQ Concesionaria.
- * Cumple con el estándar JavaBean heredando {@link java.io.Serializable} desde {@link Vehiculo}.
- *
-  * @author Camila Quintero
-* @author Guadalupe Gallardo
+ * ESTUDIO TFI - ÍTEMS 1, 3, 4, 5, 6, 7, 9, 10
+ * Entidad concreta: extends Vehiculo reutiliza atributos y métodos. Encapsula puertas y carrocería; valida entre 2 y 5 puertas. Sobrescribe el tipo y el cálculo de precio. Ejemplo: un auto nuevo aplica factor 1.10.
+ * ÍTEM 13: representar esta entidad y sus relaciones en UML.
+ * ÍTEM 14: JavaDoc documenta responsabilidades y contratos.
+ * @author Camila Quintero
+ * @author Guadalupe Gallardo
  * @version 1.2
  */
-// 'extends Vehiculo' aplica HERENCIA: Auto hereda todos los atributos y métodos de la superclase abstracta Vehiculo,
-// además de heredar indirectamente las interfaces Vendible y Serializable.
 public class Auto extends Vehiculo {
 
-    // Identificador de versión para la serialización binaria (ObjectOutputStream / ObjectInputStream).
-    // Evita InvalidClassException si se modifica levemente la clase en el futuro.
+
+
+    // ESTUDIO TFI - ÍTEM 11: identificador de versión para compatibilidad de serialización; static pertenece a la clase y final impide reasignación.
     private static final long serialVersionUID = 1L;
 
-    // =========================================================================
-    // 1. AMBIENTE DE ATRIBUTOS PROPIOS (ENCAPSULAMIENTO ESTRICTO)
-    // =========================================================================
-    // Son 'private' para proteger el estado interno del objeto: nadie desde afuera puede modificarlos
-    // directamente sin pasar por las validaciones de los métodos setters.
-    private Integer cantPuertas;              // Usa clase Wrapper Integer en lugar de int (cumple estándar JavaBean)
-    private TipoCarroceria tipoCarroceria;  // Enum con las carrocerías predefinidas (SEDAN, HATCHBACK, etc.)
-    private String carroceriaPersonalizada; // Guarda el texto si el operador ingresa una carrocería nueva ("Otra")
 
-    // =========================================================================
-    // 2. CONSTRUCTORES (SOBRECARGA DE CONSTRUCTORES)
-    // =========================================================================
+
+
+
+
+    // ESTUDIO TFI - ÍTEMS 3 Y 9: private encapsula el atributo. Wrapper representa un primitivo como objeto y permite null.
+    private Integer cantPuertas;
+    private TipoCarroceria tipoCarroceria;
+    private String carroceriaPersonalizada;
+
+
+
+
 
     /**
      * Constructor vacío requerido por el estándar JavaBean.
      */
     public Auto() {
-        super(); // Llama al constructor sin parámetros de la superclase Vehiculo para traer la estructura base de atributos comunes.
+        super();
     }
 
     /**
@@ -42,10 +46,10 @@ public class Auto extends Vehiculo {
     public Auto(String marca, String modelo, Integer anio, String patente,
                 String color, Integer kilometraje, Double precioBase,
                 Integer cantPuertas, TipoCarroceria tipoCarroceria) throws DatoInvalidoException {
-                    // lanza DatoInvalidoException si alguno de los 7 atributos comunes es inválido (heredado de Vehiculo)
-                    // 'super(...)' delega a Vehiculo la inicialización y validación de los 7 atributos comunes
+
+
         super(marca, modelo, anio, patente, color, kilometraje, precioBase);
-        // Luego valida e inicializa los 2 atributos propios de Auto usando sus setters (no asignación directa)
+
         setCantPuertas(cantPuertas);
         setTipoCarroceria(tipoCarroceria);
     }
@@ -62,16 +66,17 @@ public class Auto extends Vehiculo {
         setCarroceriaPersonalizada(carroceriaPersonalizada);
     }
 
-    // =========================================================================
-    // 3. MÉTODOS ACCESORES Y MUTADORES (GETTERS Y SETTERS CON VALIDACIÓN)
-    // =========================================================================
+
+
+
 
     public Integer getCantPuertas() {
         return cantPuertas;
     }
 
-   // Lanza una excepción propia (PuertasInsuficientesException, que hereda de DatoInvalidoException)
-    // si intentan crear o modificar un auto con menos de  o más de 5 puertas.
+
+
+    // ESTUDIO TFI - ÍTEM 6: setter valida el rango 2 a 5; throws declara la excepción y throw la lanza.
     public void setCantPuertas(Integer cantPuertas) throws PuertasInsuficientesException {
         if (cantPuertas == null || cantPuertas < 2 || cantPuertas > 5) {
             throw new PuertasInsuficientesException("Un automóvil debe tener entre 2 y 5 puertas.");
@@ -83,14 +88,14 @@ public class Auto extends Vehiculo {
         return tipoCarroceria;
     }
 
-    // Regla de dominio: impide asignarle a un Auto carrocerías exclusivas de Camioneta (SUV, PICKUP, FURGON)
+
     public void setTipoCarroceria(TipoCarroceria tipoCarroceria) throws DatoInvalidoException {
         if (tipoCarroceria == null || tipoCarroceria == TipoCarroceria.SUV
                 || tipoCarroceria == TipoCarroceria.PICKUP || tipoCarroceria == TipoCarroceria.FURGON) {
             throw new DatoInvalidoException("La carrocería '" + tipoCarroceria + "' no corresponde a un automóvil.");
         }
         this.tipoCarroceria = tipoCarroceria;
-        this.carroceriaPersonalizada = null; // Limpia el texto personalizado si se eligió una opción del Enum
+        this.carroceriaPersonalizada = null;
     }
 
     public String getCarroceriaPersonalizada() {
@@ -102,21 +107,23 @@ public class Auto extends Vehiculo {
             throw new DatoInvalidoException("La descripción de la carrocería no puede estar vacía.");
         }
         this.carroceriaPersonalizada = carroceriaPersonalizada.trim();
-        this.tipoCarroceria = null; // Limpia el Enum si se cargó una carrocería personalizada
+        this.tipoCarroceria = null;
     }
 
-    // =========================================================================
-    // 4. MÉTODOS POLIMÓRFICOS SOBRESCRITOS (@Override)
-    // =========================================================================
 
-    // Implementa el método abstracto de Vehiculo indicando la categoría fija de esta subclase
+
+
+
+
     @Override
+    // ESTUDIO TFI - ÍTEM 4: método de identificación del tipo; cada subclase concreta devuelve su propia constante del enum.
     public TipoVehiculo getTipo() {
         return TipoVehiculo.AUTOMOVIL;
     }
 
-    // Implementa el método abstracto de Vehiculo devolviendo la carrocería personalizada o la del Enum
+
     @Override
+    // ESTUDIO TFI - ÍTEM 4: comportamiento común especializado por cada subclase.
     public String getCarroceria() {
         if (carroceriaPersonalizada != null && !carroceriaPersonalizada.trim().isEmpty()) {
             return carroceriaPersonalizada.trim();
@@ -124,18 +131,20 @@ public class Auto extends Vehiculo {
         return tipoCarroceria != null ? tipoCarroceria.toString() : "Sin definir";
     }
 
-    // Implementa el contrato de la interfaz Vendible (heredado desde Vehiculo):
-    // Aplica un 10% de recargo comercial si es 0 KM (esNuevo() == true), o un 4% si es usado.
+
+
     @Override
+    // ESTUDIO TFI - ÍTEMS 4 Y 5: sobreescritura polimórfica del contrato Vendible. Cada tipo calcula el precio con sus propias reglas.
     public double calcularPrecioFinal() {
         double recargo = esNuevo() ? 1.10 : 1.04;
         return getPrecioBase() * recargo;
     }
 
-    // Redefine toString() reutilizando el formato base de la superclase ('super.toString()')
-    // y concatenándole los datos propios del automóvil (puertas y precio final calculado).
+
+
     @Override
-    
+
+    // ESTUDIO TFI - ÍTEM 10: representación textual del objeto; permite mostrar información comprensible en consola.
     public String toString() {
         long precioFinal = Math.round(calcularPrecioFinal());
         return super.toString() + " | Puertas: " + cantPuertas + " | Precio Final: $" + precioFinal;

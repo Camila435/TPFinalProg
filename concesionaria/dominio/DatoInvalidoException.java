@@ -1,18 +1,21 @@
 package concesionaria.dominio;
 
+
+
+
 /**
- * Excepción verificada base para errores de validación de reglas de negocio
- * en las entidades del dominio de la concesionaria.
- *
+ * ESTUDIO TFI - ÍTEMS 6
+ * Excepción propia verificada: extends Exception obliga a capturar o declarar el error. super(mensaje) entrega el mensaje a la clase padre.
+ * ÍTEM 13: representar esta entidad y sus relaciones en UML.
+ * ÍTEM 14: JavaDoc documenta responsabilidades y contratos.
  * @author Camila Quintero
  * @author Guadalupe Gallardo
  * @version 1.0
  */
-// Esta clase representa un error producido al validar datos del dominio.
-// Al extender Exception, obliga a quien la usa a manejar o declarar el error.
 public class DatoInvalidoException extends Exception {
 
-    // Identifica la versión de la clase al serializarla y deserializarla.
+
+    // ESTUDIO TFI - ÍTEM 11: identificador de versión para compatibilidad de serialización; static pertenece a la clase y final impide reasignación.
     private static final long serialVersionUID = 1L;
 
     /**
@@ -20,9 +23,9 @@ public class DatoInvalidoException extends Exception {
      *
      * @param mensaje Descripción del dato inválido.
      */
-    // Recibe el texto descriptivo del problema y lo guarda en la excepción base.
+
     public DatoInvalidoException(String mensaje) {
-        // Exception almacenará el mensaje para poder recuperarlo con getMessage().
+
         super(mensaje);
     }
 }
